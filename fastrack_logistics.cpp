@@ -489,6 +489,180 @@ void menuManifest() {
 }
 
 
+// ============================================================
+// BAGIAN 4: DATA GRAF, ADJACENCY LIST, BFS, & DFS
+// ============================================================
+
+typedef pair<int, int> iPair;
+
+struct Edge {
+    int from;
+    int to;
+    int weight;
+};
+
+class DisjointSet {
+private:
+    vector<int> parent;
+
+public:
+    DisjointSet(int n) {
+        parent.resize(n);
+        for (int i = 0; i < n; i++) parent[i] = i;
+    }
+
+    int find(int v) {
+        if (parent[v] != v) parent[v] = find(parent[v]);
+        return parent[v];
+    }
+
+    bool unite(int a, int b) {
+        int ra = find(a), rb = find(b);
+        if (ra == rb) return false;
+        parent[ra] = rb;
+        return true;
+    }
+};
+
+class Graph {
+private:
+    int V;
+    vector<vector<iPair>> adj;
+
+    void dfsRekursif(int u, vector<bool>& visited, vector<int>& urutan) {
+        visited[u] = true;
+        urutan.push_back(u);
+
+        vector<iPair> tetangga = adj[u];
+        sort(tetangga.begin(), tetangga.end());
+        for (int i = 0; i < tetangga.size(); i++) {
+            int v = tetangga[i].first;
+            if (!visited[v]) dfsRekursif(v, visited, urutan);
+        }
+    }
+
+public:
+    Graph(int jumlah) {
+        V = jumlah;
+        adj.resize(V);
+    }
+
+    int jumlahTitik() { return V; }
+
+    void addEdge(int u, int v, int w) {
+        adj[u].push_back({v, w});
+        adj[v].push_back({u, w});
+    }
+
+    // Fitur : BFS & DFS
+    vector<int> bfs(int start) {
+        vector<bool> visited(V, false);
+        vector<int> urutan;
+        queue<int> q;
+
+        visited[start] = true;
+        q.push(start);
+
+        while (!q.empty()) {
+            int u = q.front();
+            q.pop();
+            urutan.push_back(u);
+
+            vector<iPair> tetangga;
+            for (int i = 0; i < adj[u].size(); i++)
+                tetangga.push_back({adj[u][i].second, adj[u][i].first});
+            sort(tetangga.begin(), tetangga.end());
+
+            for (int i = 0; i < tetangga.size(); i++) {
+                int v = tetangga[i].second;
+                if (!visited[v]) {
+                    visited[v] = true;
+                    q.push(v);
+                }
+            }
+        }
+        return urutan;
+    }
+
+    vector<int> dfs(int start) {
+        vector<bool> visited(V, false);
+        vector<int> urutan;
+        dfsRekursif(start, visited, urutan);
+        return urutan;
+    }
+
+   
+    void dijkstra(int src, vector<int>& dist, vector<int>& parent) {
+        dist.assign(V, INT_MAX);
+        parent.assign(V, -1);
+        priority_queue<iPair, vector<iPair>, greater<iPair>> pq;
+
+        dist[src] = 0;
+        pq.push({0, src});
+
+        while (!pq.empty()) {
+            int u = pq.top().second;
+            int d = pq.top().first;
+            pq.pop();
+
+            if (d > dist[u]) continue;
+
+            for (int i = 0; i < adj[u].size(); i++) {
+                int v = adj[u][i].first;
+                int w = adj[u][i].second;
+                if (dist[u] + w < dist[v]) {
+                    dist[v] = dist[u] + w;
+                    parent[v] = u;
+                    pq.push({dist[v], v});
+                }
+            }
+        }
+    }
+
+   
+    vector<Edge> kruskal(int& totalBobot) {
+        vector<Edge> edges, mst;
+        for (int u = 0; u < V; u++)
+            for (int i = 0; i < adj[u].size(); i++)
+                if (u < adj[u][i].first)
+                    edges.push_back({u, adj[u][i].first, adj[u][i].second});
+
+        sort(edges.begin(), edges.end(), [](const Edge& a, const Edge& b) {
+            return a.weight < b.weight;
+        });
+
+        DisjointSet sets(V);
+        totalBobot = 0;
+        for (int i = 0; i < edges.size(); i++) {
+            if (sets.unite(edges[i].from, edges[i].to)) {
+                mst.push_back(edges[i]);
+                totalBobot += edges[i].weight;
+                if (mst.size() == V - 1) break;
+            }
+        }
+        return mst;
+    }
+};
+
+Graph jaringan(10);
+
+void cetakUrutan(const vector<int>& urutan) {
+    for (int i = 0; i < urutan.size(); i++) {
+        if (i > 0) cout << " -> ";
+        cout << urutan[i];
+    }
+    cout << endl;
+}
+
+void menuTraversal() {
+    cout << "=== PENELUSURAN JARINGAN CABANG ===" << endl;
+    cout << "\nBFS dari Gudang Pusat (jangkauan terdekat lebih dulu):" << endl;
+    cetakUrutan(jaringan.bfs(0));
+    cout << "\nDFS dari Gudang Pusat (penelusuran jalur mendalam):" << endl;
+    cetakUrutan(jaringan.dfs(0));
+}
+
+
 
 
 
