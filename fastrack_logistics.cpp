@@ -342,6 +342,153 @@ void menuSearching() {
 }
 
 
+// ============================================================
+// BAGIAN 3: MANIFEST KURIR & RIWAYAT TRANSAKSI
+// ============================================================
+const int MAKS_MANIFEST = 20;
+Paket manifest[MAKS_MANIFEST];
+int jumlahManifest = 0;
+
+struct Transaksi {
+    int id;
+    string waktu;
+    int tujuan;
+    int jarak;
+    vector<Paket> isi;
+    long biayaPaket;
+    long ongkir;
+    long total;
+};
+
+HashTable<Paket> hashPaket(31);
+HashTable<int> paketTerkirim(31);
+HashTable<Transaksi> hashTransaksi(53);
+vector<int> daftarIdTransaksi;
+int idTransaksiBerikut = 1001;
+
+void tampilManifest() {
+    if (jumlahManifest == 0) {
+        cout << "Manifest kosong!" << endl;
+        return;
+    }
+    tampilHeader();
+    long total = 0;
+    for (int i = 0; i < jumlahManifest; i++) {
+        tampilPaket(manifest[i]);
+        total += manifest[i].biaya;
+    }
+    garis();
+    cout << "Jumlah paket: " << jumlahManifest << " | Total biaya dasar: " << formatRupiah(total) << endl;
+}
+
+void tambahKeManifest() {
+    int id = bacaAngka("Masukkan ID Paket yang akan dimuat: ", 0, 999999);
+    Paket* p = hashPaket.search(id);
+    if (p == NULL) {
+        cout << "ID paket tidak ditemukan!" << endl;
+        return;
+    }
+    int* transaksiLama = paketTerkirim.search(id);
+    if (transaksiLama != NULL) {
+        cout << "Paket sudah dikirim pada transaksi " << *transaksiLama << "!" << endl;
+        return;
+    }
+    for (int i = 0; i < jumlahManifest; i++) {
+        if (manifest[i].id == id) {
+            cout << "Paket sudah ada di manifest!" << endl;
+            return;
+        }
+    }
+    if (jumlahManifest == MAKS_MANIFEST) {
+        cout << "Manifest penuh!" << endl;
+        return;
+    }
+    manifest[jumlahManifest] = *p;
+    jumlahManifest++;
+    cout << "Paket \"" << p->nama << "\" berhasil ditambahkan ke manifest." << endl;
+}
+
+void hapusDariManifest() {
+    if (jumlahManifest == 0) {
+        cout << "Manifest kosong!" << endl;
+        return;
+    }
+    int id = bacaAngka("Masukkan ID Paket yang akan dihapus: ", 0, 999999);
+    for (int i = 0; i < jumlahManifest; i++) {
+        if (manifest[i].id == id) {
+            for (int j = i; j < jumlahManifest - 1; j++) {
+                manifest[j] = manifest[j + 1];
+            }
+            jumlahManifest--;
+            cout << "Paket ID " << id << " berhasil dihapus dari manifest." << endl;
+            return;
+        }
+    }
+    cout << "Paket tidak ada di manifest!" << endl;
+}
+
+string waktuSekarang() {
+    time_t t = time(NULL);
+    char buf[32];
+    strftime(buf, sizeof(buf), "%Y-%m-%d %H:%M:%S", localtime(&t));
+    return string(buf);
+}
+
+const long TARIF_PER_KM = 4000;
+void prosesPengiriman(); 
+string namaTitik(int i);
+
+void lihatRiwayat() {
+    if (daftarIdTransaksi.empty()) {
+        cout << "Belum ada riwayat transaksi." << endl;
+        return;
+    }
+    cout << "ID Transaksi tersedia: ";
+    for (int i = 0; i < daftarIdTransaksi.size(); i++) cout << daftarIdTransaksi[i] << " ";
+    cout << endl;
+
+    int id = bacaAngka("Masukkan ID Transaksi: ", 0, 999999);
+    Transaksi* t = hashTransaksi.search(id);
+    if (t == NULL) {
+        cout << "ID Transaksi tidak ditemukan!" << endl;
+        return;
+    }
+    cout << "\nID Transaksi : " << t->id << endl;
+    cout << "Waktu        : " << t->waktu << endl;
+    cout << "Tujuan       : " << namaTitik(t->tujuan) << " (" << t->jarak << " km)" << endl << endl;
+    tampilDaftar(t->isi);
+    cout << "Biaya paket  : " << formatRupiah(t->biayaPaket) << endl;
+    cout << "Ongkos kirim : " << formatRupiah(t->ongkir) << " (" << t->jarak << " km x "
+         << formatRupiah(TARIF_PER_KM) << ")" << endl;
+    cout << "TOTAL        : " << formatRupiah(t->total) << endl;
+}
+
+void menuManifest() {
+    int pilih;
+    do {
+        bersihkanLayar();
+        cout << "=== MANIFEST KURIR & RIWAYAT TRANSAKSI ===" << endl;
+        cout << "1. Lihat manifest" << endl;
+        cout << "2. Tambah paket ke manifest" << endl;
+        cout << "3. Hapus paket dari manifest" << endl;
+        cout << "4. Proses pengiriman" << endl;
+        cout << "5. Lihat riwayat (berdasarkan ID Transaksi)" << endl;
+        cout << "0. Kembali" << endl;
+        pilih = bacaAngka("Pilih: ", 0, 5);
+        cout << endl;
+
+        if (pilih == 1) tampilManifest();
+        else if (pilih == 2) tambahKeManifest();
+        else if (pilih == 3) hapusDariManifest();
+        else if (pilih == 4) prosesPengiriman();
+        else if (pilih == 5) lihatRiwayat();
+
+        if (pilih != 0) tekanEnter();
+    } while (pilih != 0);
+}
+
+
+
 
 
 
