@@ -730,6 +730,55 @@ void menuMST() {
          << " = " << formatRupiah((long)total * TARIF_PER_KM) << endl;
 }
 
+// ============================================================
+// INISIALISASI DATA & FUNGSI UTAMA (MAIN)
+// ============================================================
+void tambahPaket(int id, string nama, string kategori, long biaya) {
+    Paket p = {id, nama, kategori, biaya};
+    daftarPaket.push_back(p);
+    hashPaket.insert(id, p);
+}
+
+void isiData() {
+    tambahPaket(101, "Laptop Kerja 14 Inch", "Elektronik", 45000);
+    tambahPaket(102, "Monitor LED 24 Inch", "Elektronik", 65000);
+    tambahPaket(103, "Keyboard Mechanical", "Elektronik", 25000);
+    tambahPaket(104, "Powerbank 20.000 mAh", "Elektronik", 20000);
+    tambahPaket(105, "Printer Inkjet", "Elektronik", 75000);
+    tambahPaket(106, "Berkas Kontrak Kerja", "Dokumen", 15000);
+    tambahPaket(107, "Ijazah & Transkrip", "Dokumen", 18000);
+    tambahPaket(108, "Sertifikat Tanah", "Dokumen", 22000);
+    tambahPaket(109, "Buku Katalog Produk", "Dokumen", 12000);
+    tambahPaket(110, "Dokumen Pajak Tahunan", "Dokumen", 16000);
+    tambahPaket(111, "Jaket Denim Tebal", "Pakaian", 28000);
+    tambahPaket(112, "Sepatu Lari Olahraga", "Pakaian", 32000);
+    tambahPaket(113, "Kemeja Batik Lengan Panjang", "Pakaian", 18000);
+    tambahPaket(114, "Tas Ransel Gunung", "Pakaian", 40000);
+    tambahPaket(115, "Kaos Polos (1 Lusin)", "Pakaian", 35000);
+    tambahPaket(116, "Kopi Biji Gayo 1 Kg", "Makanan", 24000);
+    tambahPaket(117, "Kue Kering Lebaran", "Makanan", 30000);
+    tambahPaket(118, "Madu Hutan Murni", "Makanan", 26000);
+    tambahPaket(119, "Keripik Pisang Cokelat", "Makanan", 14000);
+    tambahPaket(120, "Rendang Kemasan Vakum", "Makanan", 28000);
+
+    jaringan.addEdge(0, 1, 4);
+    jaringan.addEdge(0, 2, 6);
+    jaringan.addEdge(0, 3, 5);
+    jaringan.addEdge(1, 4, 7);
+    jaringan.addEdge(1, 5, 3);
+    jaringan.addEdge(2, 3, 2);
+    jaringan.addEdge(2, 6, 8);
+    jaringan.addEdge(3, 5, 6);
+    jaringan.addEdge(3, 6, 4);
+    jaringan.addEdge(4, 7, 5);
+    jaringan.addEdge(4, 8, 9);
+    jaringan.addEdge(5, 7, 4);
+    jaringan.addEdge(5, 9, 10);
+    jaringan.addEdge(6, 9, 3);
+    jaringan.addEdge(7, 8, 2);
+    jaringan.addEdge(8, 9, 6);
+}
+
 int main() {
     isiData();
 
