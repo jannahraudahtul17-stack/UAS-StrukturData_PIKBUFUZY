@@ -1,6 +1,3 @@
-// ============================================================
-// FASTTRACK LOGISTICS - UAS STRUKTUR DATA (VERSI A)
-// ============================================================
 #include <iostream>
 #include <vector>
 #include <string>
@@ -13,9 +10,6 @@
 #include <cstdlib>
 using namespace std;
 
-// ============================================================
-// BAGIAN UTILITAS 
-// ============================================================
 void bersihkanLayar() {
 #ifdef _WIN32
     system("cls");
@@ -74,10 +68,6 @@ void garis() {
     cout << string(78, '-') << endl;
 }
 
-
-// ============================================================
-// BAGIAN 1: STRUCT PAKET, MENU UTAMA, & MERGE SORT
-// ============================================================
 struct Paket {
     int id;
     string nama;
@@ -162,10 +152,6 @@ void menuUrutkan() {
     tampilDaftar(salinan);
 }
 
-
-// ============================================================
-// BAGIAN 2: HASH TABLE & SEARCHING (LINEAR & BINARY)
-// ============================================================
 template <typename T>
 class HashTable {
 private:
@@ -342,10 +328,6 @@ void menuSearching() {
     else tampilDaftar(hasil);
 }
 
-
-// ============================================================
-// BAGIAN 3: MANIFEST KURIR & RIWAYAT TRANSAKSI
-// ============================================================
 const int MAKS_MANIFEST = 20;
 Paket manifest[MAKS_MANIFEST];
 int jumlahManifest = 0;
@@ -488,11 +470,6 @@ void menuManifest() {
     } while (pilih != 0);
 }
 
-
-// ============================================================
-// BAGIAN 4: DATA GRAF, ADJACENCY LIST, BFS, & DFS
-// ============================================================
-
 typedef pair<int, int> iPair;
 
 struct Edge {
@@ -554,7 +531,6 @@ public:
         adj[v].push_back({u, w});
     }
 
-    // Fitur : BFS & DFS
     vector<int> bfs(int start) {
         vector<bool> visited(V, false);
         vector<int> urutan;
@@ -662,15 +638,97 @@ void menuTraversal() {
     cetakUrutan(jaringan.dfs(0));
 }
 
+string namaTitik(int i) {
+    if (i == 0) return "Gudang Pusat (Titik 0)";
+    return "Cabang Titik " + to_string(i);
+}
 
+string teksRute(const vector<int>& parent, int tujuan) {
+    vector<int> jalur;
+    for (int v = tujuan; v != -1; v = parent[v]) jalur.insert(jalur.begin(), v);
+    string s = "";
+    for (int i = 0; i < jalur.size(); i++) {
+        if (i > 0) s += " -> ";
+        s += to_string(jalur[i]);
+    }
+    return s;
+}
 
+void prosesPengiriman() {
+    if (jumlahManifest == 0) {
+        cout << "Manifest kosong, tidak ada yang bisa diproses!" << endl;
+        return;
+    }
+    int tujuan = bacaAngka("Pilih titik tujuan (1-9): ", 1, 9);
 
+    vector<int> dist, parent;
+    jaringan.dijkstra(0, dist, parent);
 
+    Transaksi t;
+    t.id = idTransaksiBerikut;
+    t.waktu = waktuSekarang();
+    t.tujuan = tujuan;
+    t.jarak = dist[tujuan];
+    t.biayaPaket = 0;
+    for (int i = 0; i < jumlahManifest; i++) {
+        t.isi.push_back(manifest[i]);
+        t.biayaPaket += manifest[i].biaya;
+    }
+    t.ongkir = (long)t.jarak * TARIF_PER_KM;
+    t.total = t.biayaPaket + t.ongkir;
 
+    if (!hashTransaksi.insert(t.id, t)) return;
+    idTransaksiBerikut++;
+    daftarIdTransaksi.push_back(t.id);
+    for (int i = 0; i < jumlahManifest; i++) paketTerkirim.insert(manifest[i].id, t.id);
+    jumlahManifest = 0;
 
+    cout << "\nPengiriman berhasil diproses!" << endl;
+    cout << "ID Transaksi : " << t.id << endl;
+    cout << "Tujuan       : " << namaTitik(tujuan) << endl;
+    cout << "Total Bayar  : " << formatRupiah(t.total) << endl;
+}
 
+void menuRuteTerpendek() {
+    cout << "=== RUTE TERPENDEK & ONGKOS KIRIM (Dijkstra) ===" << endl;
+    cout << "Tarif: " << formatRupiah(TARIF_PER_KM) << " / km" << endl << endl;
 
+    vector<int> dist, parent;
+    jaringan.dijkstra(0, dist, parent);
 
+    cout << left << setw(8) << "Titik" << setw(10) << "Jarak" << setw(16) << "Ongkir" << "Rute" << endl;
+    garis();
+    for (int i = 1; i < jaringan.jumlahTitik(); i++) {
+        cout << left << setw(8) << i << setw(10) << (to_string(dist[i]) + " km")
+             << setw(16) << formatRupiah((long)dist[i] * TARIF_PER_KM)
+             << teksRute(parent, i) << endl;
+    }
+
+    int tujuan = bacaAngka("\nPilih kota tujuan (1-9, 0 = kembali): ", 0, 9);
+    if (tujuan == 0) return;
+
+    cout << "\nTujuan       : " << namaTitik(tujuan) << endl;
+    cout << "Rute         : " << teksRute(parent, tujuan) << endl;
+    cout << "Jarak total  : " << dist[tujuan] << " km" << endl;
+    cout << "Ongkos kirim : " << dist[tujuan] << " km x " << formatRupiah(TARIF_PER_KM)
+         << " = " << formatRupiah((long)dist[tujuan] * TARIF_PER_KM) << endl;
+}
+
+void menuMST() {
+    cout << "=== JALUR DISTRIBUSI UTAMA (MST - Kruskal) ===" << endl;
+    int total;
+    vector<Edge> mst = jaringan.kruskal(total);
+
+    cout << "\nSisi-sisi pada MST:" << endl;
+    for (int i = 0; i < mst.size(); i++) {
+        cout << i + 1 << ". " << mst[i].from << " - " << mst[i].to
+             << " (jarak " << mst[i].weight << " km)" << endl;
+    }
+    garis();
+    cout << "Total jarak jalur utama   : " << total << " km" << endl;
+    cout << "Biaya operasional minimum : " << total << " km x " << formatRupiah(TARIF_PER_KM)
+         << " = " << formatRupiah((long)total * TARIF_PER_KM) << endl;
+}
 
 int main() {
     isiData();
@@ -708,12 +766,3 @@ int main() {
 
     return 0;
 }
-
-
-
-
-
-
-
-
-
