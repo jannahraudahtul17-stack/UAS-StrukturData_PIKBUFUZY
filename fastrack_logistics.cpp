@@ -1,6 +1,5 @@
 // ============================================================
 // FASTTRACK LOGISTICS - UAS STRUKTUR DATA (VERSI A)
-// Disusun berurutan sesuai alur naskah presentasi
 // ============================================================#include <iostream>
 #include <vector>
 #include <string>
