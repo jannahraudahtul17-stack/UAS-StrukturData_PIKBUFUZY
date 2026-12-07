@@ -1,8 +1,7 @@
-
-
-
-
-#include <iostream>
+// ============================================================
+// FASTTRACK LOGISTICS - UAS STRUKTUR DATA (VERSI A)
+// Disusun berurutan sesuai alur naskah presentasi
+// ============================================================#include <iostream>
 #include <vector>
 #include <string>
 #include <queue>
@@ -14,22 +13,22 @@
 #include <cstdlib>
 using namespace std;
 
+// ============================================================
+// BAGIAN UTILITAS 
+// ============================================================
+void bersihkanLayar() {
+#ifdef _WIN32
+    system("cls");
+#else
+    system("clear");
+#endif
+}
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+void tekanEnter() {
+    cout << "\nTekan Enter untuk lanjut...";
+    string s;
+    getline(cin, s);
+}
 
 string formatRupiah(long nilai) {
     string s = to_string(nilai), hasil = "";
@@ -42,10 +41,10 @@ string formatRupiah(long nilai) {
     return "Rp " + hasil;
 }
 
-
-
-
-
+string keHurufKecil(string s) {
+    for (int i = 0; i < s.size(); i++) s[i] = tolower(s[i]);
+    return s;
+}
 
 int bacaAngka(string pesan, int batasBawah, int batasAtas) {
     while (true) {
@@ -64,23 +63,21 @@ int bacaAngka(string pesan, int batasBawah, int batasAtas) {
     }
 }
 
+string bacaTeks(string pesan) {
+    cout << pesan;
+    string baris;
+    getline(cin, baris);
+    return baris;
+}
+
+void garis() {
+    cout << string(78, '-') << endl;
+}
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+// ============================================================
+// BAGIAN 1: STRUCT PAKET, MENU UTAMA, & MERGE SORT
+// ============================================================
 struct Paket {
     int id;
     string nama;
@@ -166,41 +163,184 @@ void menuUrutkan() {
 }
 
 
+// ============================================================
+// BAGIAN 2: HASH TABLE & SEARCHING (LINEAR & BINARY)
+// ============================================================
+template <typename T>
+class HashTable {
+private:
+    int ukuran;
+    vector<int> kunci;
+    vector<T> nilai;
+    int jumlahData;
 
+    int hash1(int key) {
+        return key % ukuran;
+    }
 
+    int hash2(int key) {
+        return 7 - (key % 7);
+    }
 
+public:
+    int percobaanTerakhir;
 
+    HashTable(int n) {
+        ukuran = n;
+        kunci.assign(n, -1);
+        nilai.resize(n);
+        jumlahData = 0;
+        percobaanTerakhir = 0;
+    }
 
+    bool insert(int key, const T& value) {
+        int index = hash1(key);
+        int step = hash2(key);
+        int indexAwal = index;
 
+        while (kunci[index] != -1) {
+            if (kunci[index] == key) {
+                nilai[index] = value;
+                return true;
+            }
+            index = (index + step) % ukuran;
+            if (index == indexAwal) {
+                cout << "Tabel penuh. Tidak dapat menambahkan data." << endl;
+                return false;
+            }
+        }
+        kunci[index] = key;
+        nilai[index] = value;
+        jumlahData++;
+        return true;
+    }
 
+    T* search(int key) {
+        int index = hash1(key);
+        int step = hash2(key);
+        int indexAwal = index;
+        percobaanTerakhir = 0;
 
+        while (kunci[index] != -1) {
+            percobaanTerakhir++;
+            if (kunci[index] == key) return &nilai[index];
+            index = (index + step) % ukuran;
+            if (index == indexAwal) return NULL;
+        }
+        return NULL;
+    }
 
+    int indexAwal(int key) {
+        return hash1(key);
+    }
 
+    int banyakData() {
+        return jumlahData;
+    }
+};
 
+extern HashTable<Paket> hashPaket;
 
+void menuCariId() {
+    cout << "=== CARI PAKET BERDASARKAN ID (Hash Table) ===" << endl;
+    int id = bacaAngka("Masukkan ID Paket: ", 0, 999999);
 
+    Paket* p = hashPaket.search(id);
+    cout << "Hash1(" << id << ") = " << hashPaket.indexAwal(id)
+         << ", jumlah probe = " << hashPaket.percobaanTerakhir << endl;
 
+    if (p == NULL) {
+        cout << "Paket dengan ID " << id << " tidak ditemukan!" << endl;
+        return;
+    }
+    cout << "\nPaket ditemukan:" << endl;
+    cout << "ID          : " << p->id << endl;
+    cout << "Nama Barang : " << p->nama << endl;
+    cout << "Kategori    : " << p->kategori << endl;
+    cout << "Biaya Dasar : " << formatRupiah(p->biaya) << endl;
+}
 
+vector<Paket> linearSearch(const vector<Paket>& daftar, string kata, bool cariKategori) {
+    vector<Paket> hasil;
+    int pengecekan = 0;
+    kata = keHurufKecil(kata);
 
+    for (int i = 0; i < daftar.size(); i++) {
+        pengecekan++;
+        string teks = cariKategori ? daftar[i].kategori : daftar[i].nama;
+        if (keHurufKecil(teks).find(kata) != string::npos) {
+            hasil.push_back(daftar[i]);
+        }
+    }
+    cout << "(Linear Search: " << pengecekan << " data diperiksa)" << endl;
+    return hasil;
+}
 
+int batasBawah(vector<Paket>& arr, long target) {
+    int left = 0, right = arr.size();
+    int iterasi = 0;
+    while (left < right) {
+        iterasi++;
+        int middle = left + (right - left) / 2;
+        cout << "  Iterasi " << iterasi << ": Left=" << left << ", Right=" << right
+             << ", Middle=" << middle << ", Biaya[" << middle << "]=" << arr[middle].biaya << endl;
+        if (arr[middle].biaya < target) left = middle + 1;
+        else right = middle;
+    }
+    return left;
+}
 
+int batasAtas(vector<Paket>& arr, long target) {
+    int left = 0, right = arr.size();
+    int iterasi = 0;
+    while (left < right) {
+        iterasi++;
+        int middle = left + (right - left) / 2;
+        cout << "  Iterasi " << iterasi << ": Left=" << left << ", Right=" << right
+             << ", Middle=" << middle << ", Biaya[" << middle << "]=" << arr[middle].biaya << endl;
+        if (arr[middle].biaya <= target) left = middle + 1;
+        else right = middle;
+    }
+    return left;
+}
 
+void menuSearching() {
+    cout << "=== CARI PAKET (Searching) ===" << endl;
+    cout << "1. Berdasarkan Nama Barang (Linear Search)" << endl;
+    cout << "2. Berdasarkan Kategori (Linear Search)" << endl;
+    cout << "3. Berdasarkan Rentang Biaya (Binary Search)" << endl;
+    cout << "0. Kembali" << endl;
+    int pilih = bacaAngka("Pilih: ", 0, 3);
+    if (pilih == 0) return;
 
+    vector<Paket> hasil;
+    if (pilih == 1 || pilih == 2) {
+        string kata = bacaTeks(pilih == 1 ? "Masukkan nama barang: " : "Masukkan kategori: ");
+        if (kata.empty()) {
+            cout << "Kata kunci tidak boleh kosong!" << endl;
+            return;
+        }
+        cout << endl;
+        hasil = linearSearch(daftarPaket, kata, pilih == 2);
+    } else {
+        int minimum = bacaAngka("Biaya minimum (Rp): ", 0, 100000000);
+        int maksimum = bacaAngka("Biaya maksimum (Rp): ", minimum, 100000000);
 
+        vector<Paket> terurut = daftarPaket;
+        mergeSort(terurut, 0, terurut.size() - 1, urutBiayaNaik);
 
+        cout << "\nMencari batas bawah (biaya >= " << minimum << "):" << endl;
+        int awal = batasBawah(terurut, minimum);
+        cout << "Mencari batas atas (biaya > " << maksimum << "):" << endl;
+        int akhir = batasAtas(terurut, maksimum);
 
+        for (int i = awal; i < akhir; i++) hasil.push_back(terurut[i]);
+        cout << endl;
+    }
 
-
-
-
-
-
-
-
-
-
-
-
+    if (hasil.empty()) cout << "Tidak ada paket yang cocok." << endl;
+    else tampilDaftar(hasil);
+}
 
 
 
