@@ -1,7 +1,7 @@
 # FastTrack Logistics - Sistem Logistik & Ekspedisi (UAS Struktur Data)
 
 ## A. Nama Kelompok
-**PIK BUK FUZY**
+**PIK BU FUZY**
 
 ## B. Nama Anggota dan NIM
 * **Anggota 1**: D.R.Monika Vita Gratia Damanik  - 251401054 (Tugas: Pembukaan, struct Paket, menu utama, Fitur 1 Merge Sort, Thumbnail, & Upload YouTube)
