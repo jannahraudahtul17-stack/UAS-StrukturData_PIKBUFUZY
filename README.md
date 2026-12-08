@@ -23,4 +23,4 @@ Fitur-fitur utama yang diimplementasikan dalam program ini meliputi:
 7. **Minimum Spanning Tree (Kruskal)**: Menentukan jalur distribusi utama yang paling optimal dan ekonomis menggunakan struktur *Disjoint Set*.
 
 ## D. Link Video Presentasi YouTube
-https://youtu.be/PLjTVMHoz_s?si=RfTzuaLYmjlftWb5
+https://youtu.be/PLjTVMHoz_s
