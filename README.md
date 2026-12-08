@@ -23,4 +23,4 @@ Fitur-fitur utama yang diimplementasikan dalam program ini meliputi:
 7. **Minimum Spanning Tree (Kruskal)**: Menentukan jalur distribusi utama yang paling optimal dan ekonomis menggunakan struktur *Disjoint Set*.
 
 ## D. Link Video Presentasi YouTube
-[![Video Presentasi FastTrack Logistics](https://img.youtube.com/vi/ID_VIDEO_ANDA/0.jpg)](https://www.youtube.com/watch?v=ID_VIDEO_ANDA)
+https://youtu.be/PLjTVMHoz_s?si=RfTzuaLYmjlftWb5
