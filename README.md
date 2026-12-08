@@ -1,4 +1,4 @@
-# FastTrack Logistics - Sistem Logistik & Ekspedisi (UAS Struktur Data)
+# FastTrack Logistics - Sistem Logistik & Ekspedisi (UAS Praktikum Struktur Data)
 
 ## A. Nama Kelompok
 **PIK BU FUZY**
